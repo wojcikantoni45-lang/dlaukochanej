@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dla Ciebie ❤️</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: #050508;
+            overflow: hidden;
+            height: 100vh;
+            width: 100vw;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Arial', sans-serif;
+        }
+
+        /* Kontener na całe serce */
+        #heart-container {
+            position: relative;
+            width: 600px;
+            height: 600px;
+        }
+
+        /* Styl dla pojedynczego napisu "I love you" */
+        .love-text {
+            position: absolute;
+            font-size: 11px;
+            font-weight: bold;
+            color: #ff2a6d;
+            text-shadow: 0 0 8px rgba(255, 42, 109, 0.6);
+            white-space: nowrap;
+            opacity: 0;
+            transform: translate(-50%, -50%) scale(0);
+            animation: appear 1.5s forwards ease-out, pulse 2s infinite alternate ease-in-out;
+        }
+
+        /* Animacja pojawiania się tekstu w swoim punkcie */
+        @keyframes appear {
+            to {
+                opacity: 1;
+                transform: translate(-50%, -50%) scale(1);
+            }
+        }
+
+        /* Animacja pulsowania całego serca */
+        @keyframes pulse {
+            0% {
+                text-shadow: 0 0 5px rgba(255, 42, 109, 0.5);
+            }
+            100% {
+                color: #ff6200;
+                text-shadow: 0 0 15px rgba(255, 98, 0, 0.9), 0 0 25px rgba(255, 42, 109, 0.4);
+            }
+        }
+
+        /* Środkowy, główny napis po napełnieniu serca */
+        .center-title {
+            position: absolute;
+            top: 45%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 32px;
+            font-weight: 900;
+            color: #ffffff;
+            letter-spacing: 2px;
+            text-shadow: 0 0 20px #ff2a6d;
+            opacity: 0;
+            animation: fadeInTitle 2s forwards 3.5s;
+            z-index: 10;
+            text-transform: uppercase;
+        }
+
+        @keyframes fadeInTitle {
+            to { opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="heart-container">
+        <div class="center-title">I Love You</div>
+    </div>
+
+    <script>
+        const container = document.getElementById('heart-container');
+        const totalWords = 350; // Liczba napisów tworzących serce
+        const containerSize = 600;
+        const center = containerSize / 2;
+
+        // Matematyczna formuła na kształt serca (Równanie parametryczne)
+        function getHeartPoint(t) {
+            // t musi być w radianach
+            // x = 16 * sin^3(t)
+            // y = 13 * cos(t) - 5 * cos(2t) - 2 * cos(3t) - cos(4t)
+            const x = 16 * Math.pow(Math.sin(t), 3);
+            const y = 13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t);
+            
+            // Skalowanie i dopasowanie do układu współrzędnych ekranu (odwrócenie osi Y)
+            return {
+                x: center + x * 14, 
+                y: center - y * 14 - 30 // lekkie przesunięcie w górę
+            };
+        }
+
+        // Generowanie napisów jeden po drugim
+        for (let i = 0; i < totalWords; i++) {
+            // Rozkładamy punkty równomiernie wokół serca (od 0 do 2*PI)
+            const t = (i / totalWords) * 2 * Math.PI;
+            const point = getHeartPoint(t);
+
+            // Tworzenie elementu tekstowego
+            const textNode = document.createElement('div');
+            textNode.className = 'love-text';
+            textNode.innerText = 'I love you';
+            
+            // Pozycja na ekranie
+            textNode.style.left = `${point.x}px`;
+            textNode.style.top = `${point.y}px`;
+
+            // Dynamiczne opóźnienie animacji, żeby serce "rysowało się" od dołu do góry
+            // Punkt t = Math.PI * 1.5 to dół serca
+            const delay = Math.abs(t - Math.PI * 1.5) * 0.5;
+            textNode.style.animationDelay = `${delay}s, ${delay + 1.5}s`;
+
+            container.appendChild(textNode);
+        }
+    </script>
+</body>
+</html>
